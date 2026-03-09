@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pag-Index-Notaria</title>
+
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="%23000000"/>
+<stop offset="100%" stop-color="%235e5e5e"/>
+</linearGradient>
+<filter id="glow">
+<feGaussianBlur stdDeviation="1.5" result="b"/>
+<feMerge>
+<feMergeNode in="b"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+</defs>
+<style>
+.feather{animation:f 2.4s ease-in-out infinite;transform-origin:center;}
+@keyframes f{
+0%{transform:translateY(0px) rotate(0deg)}
+50%{transform:translateY(-2px) rotate(-2deg)}
+100%{transform:translateY(0px) rotate(0deg)}
+}
+</style>
+<g class="feather" filter="url(%23glow)">
+<path d="M18 82C45 55 61 36 82 13C71 12 62 15 55 22C47 30 40 43 31 52C25 58 20 66 18 82Z" fill="url(%23g)"/>
+<path d="M29 69L45 54M36 61L52 45M44 52L60 36" stroke="%23bdbdc4" stroke-width="3" stroke-linecap="round"/>
+</g>
+</svg>'>
+
+<style>
+:root{
+--bg:#03120a;
+--panel:#061a11;
+--panel2:#082016;
+--line:#1f4a33;
+--text:#f2f2f3;
+--soft:#a1a1ab;
+--accent:#1f7a4f;
+--accent2:#35a06d;
+}
+
+*{
+box-sizing:border-box;
+}
+
+html{
+scroll-behavior:smooth;
+}
+
+body{
+margin:0;
+font-family:Arial,Helvetica,sans-serif;
+background:
+radial-gradient(circle at top left, rgba(0,255,120,.05), transparent 22%),
+radial-gradient(circle at top right, rgba(0,120,70,.04), transparent 25%),
+linear-gradient(180deg,#000000 0%,#010302 100%);
+color:var(--text);
+overflow-x:hidden;
+animation:bgPulse 8s ease-in-out infinite;
+}
+
+body::before{
+content:"";
+position:fixed;
+inset:0;
+pointer-events:none;
+background:
+repeating-linear-gradient(
+90deg,
+transparent 0 58px,
+rgba(255,255,255,.02) 59px 60px
+),
+repeating-linear-gradient(
+180deg,
+transparent 0 58px,
+rgba(255,255,255,.018) 59px 60px
+);
+opacity:.25;
+}
+
+.wrap{
+max-width:1280px;
+margin:auto;
+padding:24px;
+position:relative;
+z-index:1;
+}
+
+.main-grid{
+display:grid;
+grid-template-columns:1fr;
+gap:22px;
+align-items:start;
+}
+
+.panel{
+background:linear-gradient(180deg, rgba(4,10,7,.985), rgba(0,0,0,.99));
+border:1px solid rgba(255,255,255,.07);
+border-radius:26px;
+padding:22px;
+box-shadow:0 20px 40px rgba(0,0,0,.28);
+position:relative;
+overflow:hidden;
+}
+
+.panel::after{
+content:"";
+position:absolute;
+right:-80px;
+bottom:-80px;
+width:180px;
+height:180px;
+background:radial-gradient(circle, rgba(255,255,255,.055), transparent 70%);
+pointer-events:none;
+}
+
+.title{
+margin:0 0 18px;
+font-size:21px;
+font-weight:700;
+letter-spacing:.2px;
+}
+
+.toolbar{
+display:flex;
+align-items:center;
+display:flex;
+gap:12px;justify-content:flex-start;
+flex-wrap:wrap;
+margin-bottom:18px;
+}
+
+.tab-btn{
+border:none;
+padding:13px 18px;
+border-radius:16px;
+cursor:pointer;
+font-weight:700;
+font-size:14px;
+background:linear-gradient(180deg,#0d1f16,#050806);
+color:#ececf0;
+border:1px solid rgba(255,255,255,.08);
+transition:.2s ease;
+}
+
+.tab-btn:hover{
+transform:translateY(-2px);
+background:linear-gradient(180deg,#163726,#09120d);
+}
+
+.tab-btn.active{
+background:linear-gradient(180deg,#2a7a53,#103522);
+box-shadow:0 10px 24px rgba(0,0,0,.25);
+}
+
+.tab-content{
+display:none;
+animation:fade .25s ease;
+}
+
+.tab-content.active{
+display:block;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(8px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+.row{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:14px;
+}
+
+label{
+display:block;
+margin:14px 0 7px;
+font-size:13px;
+color:#c7c7ce;
+}
+
+.input, textarea, select{
+width:100%;
+border:none;
+outline:none;
+background:linear-gradient(180deg,#040705,#0a120d);
+border:1px solid #1f4a33;
+color:#fff;
+border-radius:18px;
+transition:.2s ease;
+}
+
+.input, select{
+height:50px;
+padding:0 15px;
+}
+
+input[type="file"].input{
+height:auto;
+padding:12px 14px;
+display:flex;
+align-items:center;
+background:linear-gradient(180deg,#040705,#0a120d);
+color:#dfeee7;
+}
+
+textarea{
+min-height:330px;
+padding:15px;
+resize:vertical;
+font-family:Consolas,monospace;
+font-size:13px;
+line-height:1.45;
+}
+
+.input:focus, textarea:focus, select:focus{
+border-color:#35a06d;
+box-shadow:0 0 0 4px rgba(255,255,255,.04);
+transform:translateY(-1px);
+}
+
+.actions{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-top:16px;
+}
+
+.btn{
+border:none;
+cursor:pointer;
+padding:12px 18px;
+border-radius:16px;
+font-weight:700;
+font-size:14px;
+transition:.2s ease;
+}
+
+.btn:hover{
+transform:translateY(-2px);
+}
+
+.btn-main{
+background:linear-gradient(180deg,#2a7a53,#103522);
+color:#fff;
+border:1px solid rgba(255,255,255,.08);
+}
+
+.btn-alt{
+background:linear-gradient(180deg,#0e2218,#050906);
+color:#fff;
+border:1px solid rgba(255,255,255,.08);
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;justify-content:flex-start;
+margin-top:18px;
+}
+
+.stat{
+padding:16px;
+border-radius:18px;
+background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+border:1px solid rgba(255,255,255,.08);
+}
+
+.stat-num{
+font-size:19px;
+font-weight:700;
+display:block;
+margin-bottom:6px;
+}
+
+.stat-label{
+font-size:12px;
+color:var(--soft);
+}
+
+.preview-shell{
+position:relative;
+margin-top:20px;
+border-radius:20px;
+overflow:hidden;
+border:1px solid rgba(255,255,255,.08);
+background:#fff;
+box-shadow:0 15px 30px rgba(0,0,0,.25);
+}
+
+.preview-top{
+height:42px;
+display:flex;
+align-items:center;
+gap:8px;
+padding:0 14px;
+background:linear-gradient(180deg,#1f1f25,#121217);
+border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+
+
+iframe{
+width:100%;
+height:420px;
+border:none;
+display:block;
+background:#fff;
+}
+
+.search-row{
+display:grid;
+grid-template-columns:1fr 180px 180px;
+gap:12px;justify-content:flex-start;
+margin-bottom:16px;
+}
+
+.pub-list{
+display:grid;
+gap:14px;
+max-height:820px;
+overflow:auto;
+padding-right:4px;
+}
+
+.pub-list::-webkit-scrollbar{
+width:8px;
+}
+
+.pub-list::-webkit-scrollbar-thumb{
+background:#31313a;
+border-radius:999px;
+}
+
+.card{
+padding:16px;
+border-radius:20px;
+background:
+linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02)),
+linear-gradient(180deg,#16161b,#101014);
+border:1px solid rgba(255,255,255,.08);
+transition:.2s ease;
+}
+
+.card:hover{
+transform:translateY(-3px);
+border-color:rgba(255,255,255,.14);
+}
+
+.card-top{
+display:flex;
+justify-content:space-between;
+align-items:flex-start;
+gap:14px;
+}
+
+.card-title{
+font-size:16px;
+font-weight:700;
+margin:0 0 6px;
+word-break:break-word;
+}
+
+.card-link{
+font-size:13px;
+color:#a8c9ff;
+text-decoration:none;
+word-break:break-all;
+}
+
+.card-link:hover{
+text-decoration:underline;
+}
+
+.meta{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+margin-top:14px;
+}
+
+.tag{
+padding:8px 10px;
+border-radius:999px;
+font-size:12px;
+background:rgba(255,255,255,.05);
+border:1px solid rgba(255,255,255,.08);
+color:#e8e8eb;
+}
+
+.eye{
+display:inline-flex;
+align-items:center;
+gap:6px;
+}
+
+.eye svg{
+width:14px;
+height:14px;
+fill:currentColor;
+}
+
+.empty{
+padding:24px;
+text-align:center;
+border-radius:18px;
+border:1px dashed rgba(255,255,255,.12);
+background:rgba(255,255,255,.02);
+color:#9f9fa8;
+}
+
+.toast{
+position:fixed;
+right:18px;
+bottom:18px;
+min-width:250px;
+max-width:400px;
+padding:15px 16px;
+border-radius:18px;
+background:linear-gradient(180deg,#202028,#121217);
+border:1px solid rgba(255,255,255,.08);
+box-shadow:0 20px 40px rgba(0,0,0,.3);
+transform:translateY(24px);
+opacity:0;
+pointer-events:none;
+transition:.25s ease;
+z-index:200;
+}
+
+.toast.show{
+transform:translateY(0);
+opacity:1;
+}
+
+.toast-title{
+font-weight:700;
+margin-bottom:4px;
+}
+
+.toast-text{
+font-size:13px;
+color:#c2c2ca;
+}
+
+
+@keyframes bgPulse{
+0%{background-position:0 0, 0 0, 0 0}
+50%{background-position:20px 0, -20px 0, 0 0}
+100%{background-position:0 0, 0 0, 0 0}
+}
+
+@keyframes floatGlow{
+0%{transform:translateY(0)}
+50%{transform:translateY(-2px)}
+100%{transform:translateY(0)}
+}
+
+.panel{
+animation:fade .35s ease, floatGlow 6s ease-in-out infinite;
+}
+
+.btn, .tab-btn, .card, .input, textarea, select{
+transition:.25s ease, box-shadow .25s ease, transform .25s ease, border-color .25s ease;
+}
+
+.btn:hover, .tab-btn:hover, .card:hover{
+box-shadow:0 10px 28px rgba(0,255,120,.10);
+}
+
+.preview-shell, .card, .stat{
+backdrop-filter: blur(3px);
+}
+
+select,
+input[type="date"]{
+color-scheme: dark;
+background-color:#07100b;
+}
+
+select option{
+background:#07100b;
+color:#f2f2f3;
+}
+
+.input::placeholder,
+textarea::placeholder{
+color:#7f8d86;
+}
+
+.panel::before{
+content:"";
+position:absolute;
+inset:0;
+pointer-events:none;
+background:linear-gradient(120deg, transparent 0%, rgba(0,255,120,.035) 35%, transparent 70%);
+transform:translateX(-100%);
+animation:shine 7s linear infinite;
+}
+
+@keyframes shine{
+0%{transform:translateX(-100%)}
+100%{transform:translateX(100%)}
+}
+
+
+.login-screen{
+position:fixed;
+inset:0;
+z-index:9999;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:24px;
+background:
+radial-gradient(circle at top left, rgba(0,255,120,.05), transparent 22%),
+radial-gradient(circle at bottom right, rgba(0,120,70,.04), transparent 25%),
+linear-gradient(180deg,#000000 0%,#010302 100%);
+}
+
+.login-card{
+width:min(460px, 100%);
+padding:28px;
+border-radius:28px;
+background:linear-gradient(180deg, rgba(4,10,7,.985), rgba(0,0,0,.99));
+border:1px solid rgba(53,160,109,.28);
+box-shadow:0 24px 60px rgba(0,0,0,.45), 0 0 30px rgba(0,255,120,.06);
+position:relative;
+overflow:hidden;
+animation:fade .35s ease, floatGlow 6s ease-in-out infinite;
+}
+
+.login-card::before{
+content:"";
+position:absolute;
+inset:0;
+pointer-events:none;
+background:linear-gradient(120deg, transparent 0%, rgba(0,255,120,.04) 35%, transparent 70%);
+transform:translateX(-100%);
+animation:shine 7s linear infinite;
+}
+
+.login-title{
+margin:0 0 8px;
+font-size:30px;
+font-weight:800;
+letter-spacing:.3px;
+}
+
+.login-subtitle{
+margin:0 0 22px;
+color:#a9b6af;
+font-size:14px;
+line-height:1.5;
+}
+
+.login-actions{
+display:flex;
+gap:10px;
+margin-top:18px;
+flex-wrap:wrap;
+}
+
+.login-error{
+display:none;
+margin-top:14px;
+padding:12px 14px;
+border-radius:14px;
+background:rgba(255,80,80,.08);
+border:1px solid rgba(255,80,80,.16);
+color:#ffd4d4;
+font-size:13px;
+}
+
+.app-locked{
+display:none;
+}
+
+.lock-badge{
+display:inline-flex;
+align-items:center;
+gap:8px;
+padding:8px 12px;
+border-radius:999px;
+background:rgba(0,255,120,.06);
+border:1px solid rgba(53,160,109,.24);
+color:#dff5e8;
+font-size:12px;
+font-weight:700;
+margin-bottom:14px;
+}
+
+
+.btn-danger{
+background:linear-gradient(180deg,#6f1f1f,#320d0d);
+color:#fff;
+border:1px solid rgba(255,120,120,.18);
+}
+.btn-danger:hover{
+box-shadow:0 10px 28px rgba(255,80,80,.14);
+}
+
+@media (max-width:1060px){
+.main-grid{
+grid-template-columns:1fr;
+}
+}
+
+@media (max-width:760px){
+.row,
+.stats,
+.search-row{
+grid-template-columns:1fr;
+}
+iframe{
+height:300px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="lock-badge">🔒 Acceso privado</div>
+    <h1 class="login-title">Iniciar sesión</h1>
+    <p class="login-subtitle"></p>
+
+    <label for="loginUser">Correo</label>
+    <input class="input" id="loginUser" placeholder="Ingresa tu correo">
+
+    <label for="loginPass">Contraseña</label>
+    <input class="input" id="loginPass" type="password" placeholder="Ingresa tu contraseña">
+
+    <div class="login-actions">
+      <button class="btn btn-main" onclick="login()">Entrar</button>
+    </div>
+
+    <div id="loginError" class="login-error">Usuario o contraseña incorrectos.</div>
+  </div>
+</div>
+
+<div id="appLocked" class="app-locked">
+
+
+<div class="wrap">
+  <div class="main-grid">
+    
+    <div class="panel">
+      <div class="toolbar">
+<button class="tab-btn" onclick="lockApp()" style="margin-left:auto;background:linear-gradient(180deg,#5b1f1f,#2a0d0d);border-color:#7a2a2a;">Cerrar sesión</button>
+        <button class="tab-btn active" data-tab="publishTab">Publicar página</button>
+        <button class="tab-btn" data-tab="pagesTab">Páginas publicadas</button>
+      </div>
+
+      <div class="tab-content active" id="publishTab">
+        <h2 class="title">Publicar Paginas Notaria</h2><div style="margin:-4px 0 14px;color:#95a59d;font-size:13px;">Modo online conectado a Supabase + Cloudflare.</div>
+
+        <div class="row">
+          <div>
+            <label for="title">Título</label>
+            <input class="input" id="title" placeholder="Ej: Landing principal">
+          </div>
+          <div>
+            <label for="slug">Slug de URL</label>
+            <input class="input" id="slug" placeholder="ejemplo: landing-principal">
+          </div>
+        </div>
+
+
+        <div class="row">
+          <div style="grid-column:1/-1;">
+            <label for="htmlFile">Seleccionar archivo index html</label>
+            <input class="input" id="htmlFile" type="file" accept=".html,.htm,text/html">
+          </div>
+        </div>
+
+        <label for="code">Pega aquí tu código HTML</label>
+        <textarea id="code" placeholder="Pega aquí tu index.html completo..."></textarea>
+
+        <div class="actions">
+          <button class="btn btn-main" onclick="preview()">Vista previa</button>
+          <button class="btn btn-main" id="previewEditBtn" onclick="togglePreviewEdit()">Editar vista previa</button>
+          <button class="btn btn-alt" onclick="syncPreviewToEditor()">Aplicar cambios desde vista previa</button>
+          <button class="btn btn-main" onclick="publish()">Publicar página</button>
+          <button class="btn btn-alt" onclick="clearEditor()">Limpiar editor</button>
+        </div>
+
+        <div class="stats">
+<div class="stat">
+            <span class="stat-num" id="statPages">0</span>
+            <span class="stat-label">Páginas web</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num" id="statViews">0</span>
+            <span class="stat-label">Vistas totales</span>
+          </div>
+        </div>
+
+        <div class="preview-shell">
+          <div class="preview-top"></div>
+          <div id="previewPlaceholder" style="
+position:absolute;
+inset:0;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:22px;
+color:#7f8c86;
+font-weight:600;
+letter-spacing:.5px;
+background:rgba(0,0,0,.35);
+pointer-events:none;
+">
+No hay vista previa del Index
+</div>
+<iframe id="preview"></iframe>
+        </div>
+      </div>
+
+      <div class="tab-content" id="pagesTab">
+        <h2 class="title">Pagina webs publicadas</h2>
+
+        <div class="search-row">
+          <input class="input" id="searchName" placeholder="Buscar por nombre">
+          <input class="input" id="searchDate" type="date">
+          <select id="sortBy">
+            <option value="newest">Más recientes</option>
+            <option value="oldest">Más antiguas</option>
+            <option value="mostViews">Más vistas</option>
+            <option value="leastViews">Menos vistas</option>
+            <option value="nameAZ">Nombre A-Z</option>
+            <option value="nameZA">Nombre Z-A</option>
+          </select>
+        </div>
+
+        <div class="actions" style="margin-top:0;margin-bottom:14px;">
+          <button class="btn btn-main" onclick="applyFilters()">Buscar</button>
+          <button class="btn btn-alt" onclick="resetFilters()">Limpiar búsqueda</button>
+          <button class="btn btn-alt" onclick="loadPages()">Recargar</button>
+        </div>
+
+        <div id="pages" class="pub-list">
+          <div class="empty">No se pudieron cargar las páginas publicadas.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <div class="toast-title" id="toastTitle">Aviso</div>
+  <div class="toast-text" id="toastText">Mensaje</div>
+</div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://dgivqlnrgocwriizjbxl.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRnaXZxbG5yZ29jd3JpaXpqYnhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMwMDY5NzEsImV4cCI6MjA4ODU4Mjk3MX0.yoCS1B5E6PP7oP3PaopShNYk5DSw1ddufkAduoicvIk";
+
+window.supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: false
+  }
+});
+
+window.dispatchEvent(new Event("supabase-ready"));
+</script>
+
+<script>
+const API = "https://notariasenlinea.org";
+const USE_LOCAL_STORAGE = false;
+const STORAGE_KEY = "notaria_pages_storage";
+const DRAFT_KEY = "notaria_current_draft_fields";
+
+const code = document.getElementById("code");
+const htmlFile = document.getElementById("htmlFile");
+const previewFrame = document.getElementById("preview");
+const statChars = null;
+const statPages = document.getElementById("statPages");
+const statViews = document.getElementById("statViews");
+const pagesBox = document.getElementById("pages");
+
+previewFrame.addEventListener("load", () => {
+  setTimeout(() => setPreviewEditState(previewEditMode), 50);
+});
+
+let allPages = [];
+let previewEditMode = false;
+
+function setPreviewEditState(enabled){
+  previewEditMode = !!enabled;
+  const btn = document.getElementById("previewEditBtn");
+  if(btn){
+    btn.textContent = previewEditMode ? "Bloquear vista previa" : "Editar vista previa";
+  }
+
+  try{
+    const doc = previewFrame.contentDocument;
+    if(doc && doc.body){
+      doc.designMode = previewEditMode ? "on" : "off";
+      doc.body.contentEditable = previewEditMode ? "true" : "false";
+    }
+  }catch(e){}
+}
+
+function togglePreviewEdit(){
+  if(!previewFrame.srcdoc || !previewFrame.srcdoc.trim()){
+    showToast("Sin vista previa", "Primero carga una vista previa.");
+    return;
+  }
+  setPreviewEditState(!previewEditMode);
+  showToast(
+    previewEditMode ? "Edición activada" : "Edición desactivada",
+    previewEditMode ? "Ahora puedes editar directamente en la vista previa." : "La vista previa quedó bloqueada."
+  );
+}
+
+function syncPreviewToEditor(){
+  try{
+    const doc = previewFrame.contentDocument;
+    if(!doc || !doc.documentElement){
+      showToast("Sin vista previa", "No hay vista previa para copiar.");
+      return;
+    }
+    code.value = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+    updateChars();
+    showToast("Cambios aplicados", "Los cambios de la vista previa pasaron al editor.");
+  }catch(err){
+    showToast("Error", "No se pudieron pasar los cambios al editor.");
+  }
+}
+
+function editPage(slug){
+  if(!slug) return;
+
+  const page = allPages.find(p => p.slug === slug);
+
+  if(!page){
+    showToast("No encontrada", "No se encontró la página para editar.");
+    return;
+  }
+
+  document.getElementById("title").value = page.title || "";
+  document.getElementById("slug").value = page.slug || "";
+  saveDraftFields();
+
+  fetch(API + "/p/" + encodeURIComponent(slug))
+    .then(r => {
+      if(!r.ok) throw new Error("No se pudo cargar el HTML.");
+      return r.text();
+    })
+    .then(htmlText => {
+      code.value = htmlText;
+      updateChars();
+      previewFrame.srcdoc = htmlText;
+      const ph = document.getElementById("previewPlaceholder");
+      if(ph) ph.style.display = "none";
+      openTab("publishTab");
+      setTimeout(() => setPreviewEditState(previewEditMode), 120);
+      showToast("Modo edición", "La página cargó en el editor.");
+    })
+    .catch(err => {
+      showToast("Error", err.message || "No se pudo cargar la página.");
+    });
+}
+
+function showLoginError(text){
+  const box = document.getElementById("loginError");
+  box.textContent = text;
+  box.style.display = "block";
+}
+
+function hideLoginError(){
+  const box = document.getElementById("loginError");
+  box.style.display = "none";
+}
+
+function unlockApp(){
+  const loginScreen = document.getElementById("loginScreen");
+  const app = document.getElementById("appLocked");
+  loginScreen.style.display = "none";
+  app.style.display = "block";
+  openTab("publishTab");
+  loadPages();
+}
+
+async function lockApp(){
+  try{
+    if(window.supabase){
+      await window.supabase.auth.signOut();
+    }
+  }catch(e){}
+  const loginScreen = document.getElementById("loginScreen");
+  const app = document.getElementById("appLocked");
+  loginScreen.style.display = "flex";
+  app.style.display = "none";
+}
+
+async function login(){
+  if(!window.supabase){
+    showLoginError("Supabase aún no cargó. Intenta de nuevo.");
+    return;
+  }
+
+  const email = document.getElementById("loginUser").value.trim();
+  const password = document.getElementById("loginPass").value;
+
+  const { error } = await window.supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    showLoginError(error.message || "No se pudo iniciar sesión.");
+    return;
+  }
+
+  hideLoginError();
+  unlockApp();
+}
+
+async function checkAuth(){
+  if(!window.supabase) return;
+  const { data } = await window.supabase.auth.getSession();
+  if(data && data.session){
+    unlockApp();
+  }else{
+    const loginScreen = document.getElementById("loginScreen");
+    const app = document.getElementById("appLocked");
+    loginScreen.style.display = "flex";
+    app.style.display = "none";
+  }
+}
+
+function slugify(text){
+  return String(text || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .replace(/-{2,}/g, "-");
+}
+
+function extractTitleFromHtml(html){
+  const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  if(match && match[1]){
+    return match[1].replace(/\s+/g, " ").trim();
+  }
+  return "";
+}
+
+async function handleHtmlFile(file){
+  if(!file) return;
+
+  const isHtml = /\.html?$/i.test(file.name) || (file.type && file.type.includes("html"));
+  if(!isHtml){
+    showToast("Archivo no válido", "Selecciona un archivo .html o .htm");
+    htmlFile.value = "";
+    return;
+  }
+
+  try{
+    const text = await file.text();
+    code.value = text;
+    updateChars();
+
+    const detectedTitle = extractTitleFromHtml(text);
+    
+
+    previewFrame.srcdoc = text;
+const ph = document.getElementById("previewPlaceholder");
+if(ph) ph.style.display="none";
+setTimeout(() => setPreviewEditState(previewEditMode), 120);
+    showToast("Archivo cargado", "El index html se cargó automáticamente.");
+  }catch(err){
+    showToast("Error", "No se pudo leer el archivo HTML.");
+  }
+}
+
+
+
+function getStoredPages(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  }catch(e){
+    return [];
+  }
+}
+
+function saveStoredPages(pages){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(pages));
+}
+
+function slugExists(slug){
+  return getStoredPages().some(p => String(p.slug || "").toLowerCase() === String(slug || "").toLowerCase());
+}
+
+function openLocalPage(slug){
+  if(!slug) return false;
+  const url = API.replace(/\/$/, "") + "/p/" + encodeURIComponent(slug);
+  window.open(url, "_blank");
+  return false;
+}
+
+
+function getDraftFields(){
+  try{
+    const raw = localStorage.getItem(DRAFT_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  }catch(e){
+    return {};
+  }
+}
+
+function saveDraftFields(){
+  const titleInput = document.getElementById("title");
+  const slugInput = document.getElementById("slug");
+  if(!titleInput || !slugInput) return;
+
+  const draft = {
+    title: titleInput.value,
+    slug: slugInput.value
+  };
+
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+}
+
+function loadDraftFields(){
+  const draft = getDraftFields();
+  const titleInput = document.getElementById("title");
+  const slugInput = document.getElementById("slug");
+  if(!titleInput || !slugInput) return;
+
+  if(typeof draft.title === "string"){
+    titleInput.value = draft.title;
+  }
+
+  if(typeof draft.slug === "string"){
+    slugInput.value = draft.slug;
+  }
+}
+
+function showToast(title, text){
+  const t = document.getElementById("toast");
+  document.getElementById("toastTitle").textContent = title;
+  document.getElementById("toastText").textContent = text;
+  t.classList.add("show");
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function openTab(tabId){
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === tabId);
+  });
+
+  document.querySelectorAll(".tab-content").forEach(tab => {
+    tab.classList.toggle("active", tab.id === tabId);
+  });
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => openTab(btn.dataset.tab));
+});
+
+function updateChars(){
+  if(statChars){
+    statChars.textContent = code.value.length.toLocaleString("es-CO");
+  }
+}
+
+code.addEventListener("input", updateChars);
+
+htmlFile.addEventListener("change", (e) => {
+  const file = e.target.files && e.target.files[0];
+  handleHtmlFile(file);
+});
+
+document.getElementById("title").addEventListener("input", saveDraftFields);
+document.getElementById("slug").addEventListener("input", saveDraftFields);
+
+document.getElementById("loginUser").addEventListener("keydown", (e) => {
+  if(e.key === "Enter") login();
+});
+document.getElementById("loginPass").addEventListener("keydown", (e) => {
+  if(e.key === "Enter") login();
+});
+
+function preview(){
+  const html = code.value.trim();
+
+  if(!html){
+    showToast("Editor vacío", "Pega tu index.html para ver la vista previa.");
+    return;
+  }
+
+  previewFrame.srcdoc = html;
+const ph = document.getElementById("previewPlaceholder");
+if(ph) ph.style.display="none";
+setTimeout(() => setPreviewEditState(previewEditMode), 120);
+  showToast("Vista previa", "Se actualizó la vista previa correctamente.");
+}
+
+function clearEditor(){
+  code.value = "";
+  previewFrame.srcdoc = "";
+  const ph = document.getElementById("previewPlaceholder");
+  if(ph) ph.style.display="flex";
+  if(htmlFile){
+    htmlFile.value = "";
+  }
+  setPreviewEditState(false);
+  saveDraftFields();
+  updateChars();
+  showToast("Editor limpio", "Se borró el contenido del editor.");
+}
+
+async function publish(){
+  const title = document.getElementById("title").value.trim();
+  const slug = document.getElementById("slug").value;
+  const html = code.value.trim();
+
+  if(!title || !slug || !html){
+    saveDraftFields();
+    showToast("Faltan datos", "Completa el título, el slug y el código HTML.");
+    return;
+  }
+
+  saveDraftFields();
+
+  try{
+    if(!window.supabase){
+      throw new Error("Supabase no está listo.");
+    }
+
+    const { data } = await window.supabase.auth.getSession();
+    const token = data?.session?.access_token;
+
+    if(!token){
+      showToast("Sesión", "Debes iniciar sesión.");
+      return;
+    }
+
+    const r = await fetch(API + "/api/publish", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + token
+      },
+      body:JSON.stringify({ title, slug: slug, html })
+    });
+
+    const j = await r.json().catch(() => ({}));
+
+    if(!r.ok){
+      throw new Error(j.error || "No se pudo publicar la página.");
+    }
+
+    showToast("Publicada", "La página fue publicada correctamente en línea.");
+    loadPages();
+    openTab("pagesTab");
+
+    if(j.url){
+      setTimeout(() => {
+        window.open(j.url, "_blank");
+      }, 350);
+    }
+  }catch(err){
+    showToast("Error", err.message || "No se pudo conectar con la API.");
+  }
+}
+
+async function deletePage(slug){
+  if(!slug) return;
+
+  const ok = confirm("¿Seguro que quieres eliminar esta página?");
+  if(!ok) return;
+
+  try{
+    const { data } = await window.supabase.auth.getSession();
+    const token = data?.session?.access_token;
+
+    if(!token){
+      showToast("Sesión", "Debes iniciar sesión.");
+      return;
+    }
+
+    const r = await fetch(API + "/api/delete", {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer " + token
+      },
+      body:JSON.stringify({ slug })
+    });
+
+    let j = {};
+    try{ j = await r.json(); }catch(e){}
+
+    if(!r.ok){
+      throw new Error(j.error || "No se pudo eliminar la página.");
+    }
+
+    showToast("Página eliminada", "La página fue eliminada correctamente.");
+    loadPages();
+  }catch(err){
+    showToast("Error", err.message || "No se pudo eliminar la página.");
+  }
+}
+
+async function loadPages(){
+  try{
+    if(!window.supabase){
+      throw new Error("Supabase no está listo.");
+    }
+
+    const { data } = await window.supabase.auth.getSession();
+    const token = data?.session?.access_token;
+
+    if(!token){
+      pagesBox.innerHTML = '<div class="empty">Inicia sesión para cargar tus páginas.</div>';
+      statPages.textContent = "0";
+      statViews.textContent = "0";
+      return;
+    }
+
+    const r = await fetch(API + "/api/list", {
+      headers:{
+        "Authorization":"Bearer " + token
+      }
+    });
+
+    const dataList = await r.json();
+
+    if(!Array.isArray(dataList)){
+      throw new Error("Respuesta inválida");
+    }
+
+    allPages = dataList.map(item => ({
+      title: item.title || "Sin título",
+      slug: item.slug || "",
+      views: Number(item.views || item.view_count || item.views_count || 0),
+      created_at: item.created_at || item.date || item.createdAt || ""
+    }));
+
+    renderPages(allPages);
+  }catch(err){
+    allPages = [];
+    pagesBox.innerHTML = '<div class="empty">No se pudieron cargar las páginas publicadas.</div>';
+    statPages.textContent = "0";
+    statViews.textContent = "0";
+  }
+}
+
+function applyFilters(){
+  const nameValue = document.getElementById("searchName").value.trim().toLowerCase();
+  const dateValue = document.getElementById("searchDate").value;
+  const sortBy = document.getElementById("sortBy").value;
+
+  let filtered = [...allPages];
+
+  if(nameValue){
+    filtered = filtered.filter(p => p.title.toLowerCase().includes(nameValue) || p.slug.toLowerCase().includes(nameValue));
+  }
+
+  if(dateValue){
+    filtered = filtered.filter(p => {
+      if(!p.created_at) return false;
+      const d = new Date(p.created_at);
+      if(Number.isNaN(d.getTime())) return false;
+      const formatted = d.toISOString().slice(0,10);
+      return formatted === dateValue;
+    });
+  }
+
+  if(sortBy === "newest"){
+    filtered.sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+  }
+
+  if(sortBy === "oldest"){
+    filtered.sort((a,b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+  }
+
+  if(sortBy === "mostViews"){
+    filtered.sort((a,b) => b.views - a.views);
+  }
+
+  if(sortBy === "leastViews"){
+    filtered.sort((a,b) => a.views - b.views);
+  }
+
+  if(sortBy === "nameAZ"){
+    filtered.sort((a,b) => a.title.localeCompare(b.title, "es"));
+  }
+
+  if(sortBy === "nameZA"){
+    filtered.sort((a,b) => b.title.localeCompare(a.title, "es"));
+  }
+
+  renderPages(filtered);
+}
+
+function resetFilters(){
+  document.getElementById("searchName").value = "";
+  document.getElementById("searchDate").value = "";
+  document.getElementById("sortBy").value = "newest";
+  renderPages(allPages);
+}
+
+function renderPages(list){
+  const totalViews = list.reduce((sum, p) => sum + Number(p.views || 0), 0);
+  statPages.textContent = list.length.toLocaleString("es-CO");
+  statViews.textContent = totalViews.toLocaleString("es-CO");
+
+  if(!list.length){
+    pagesBox.innerHTML = '<div class="empty">No hay páginas que coincidan con la búsqueda.</div>';
+    return;
+  }
+
+  pagesBox.innerHTML = list.map(p => {
+    const rawDate = p.created_at ? new Date(p.created_at) : null;
+    const dateText = rawDate && !Number.isNaN(rawDate.getTime())
+      ? rawDate.toLocaleDateString("es-CO", { year:"numeric", month:"2-digit", day:"2-digit" })
+      : "Sin fecha";
+
+    return `
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="card-title">${escapeHtml(p.title)}</div>
+            <a class="card-link" href="${API + '/p/' + encodeURIComponent(p.slug)}" target="_blank">/p/${escapeHtml(p.slug)}</a>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-main" onclick='openLocalPage(${JSON.stringify(p.slug)})'>Abrir</button>
+            <button class="btn btn-alt" onclick='editPage(${JSON.stringify(p.slug)})'>Editar</button>
+            <button class="btn btn-danger" onclick='deletePage(${JSON.stringify(p.slug)})'>🗑 Eliminar</button>
+          </div>
+        </div>
+
+        <div class="meta">
+          <div class="tag eye">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5C6.5 5 2.1 8.1 1 12c1.1 3.9 5.5 7 11 7s9.9-3.1 11-7c-1.1-3.9-5.5-7-11-7Zm0 11a4 4 0 1 1 0-8a4 4 0 0 1 0 8Zm0-2.2a1.8 1.8 0 1 0 0-3.6a1.8 1.8 0 0 0 0 3.6Z"/>
+            </svg>
+            ${Number(p.views || 0).toLocaleString("es-CO")} vistas
+          </div>
+          <div class="tag">📅 ${dateText}</div>
+          <div class="tag">🔗 ${escapeHtml(p.slug)}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function escapeHtml(text){
+  return String(text)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#39;");
+}
+
+updateChars();
+loadDraftFields();
+
+window.addEventListener("supabase-ready", () => {
+  checkAuth();
+});
+
+if(window.supabase){
+  checkAuth();
+}
+</script>
+
+
+</div>
+
+
+</body>
+</html>
